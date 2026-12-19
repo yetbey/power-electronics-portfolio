@@ -1,0 +1,22 @@
+# ===== MATLAB =====
+# Editor autosave backups
+*.asv
+# Temporary script copies
+*.m~
+# Compiled MEX files
+*.mex*
+
+# ===== Simulink =====
+# Build and cache files created when a model is simulated
+slprj/
+*.slxc
+# Autosave and backup files
+*.autosave
+*.slx.r*
+*.bak
+# Generated code (Embedded Coder, used in later projects)
+codegen/
+
+# ===== Operating system =====
+Thumbs.db
+.DS_Store
