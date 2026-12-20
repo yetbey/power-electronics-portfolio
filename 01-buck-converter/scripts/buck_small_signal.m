@@ -15,8 +15,7 @@ addpath(fullfile(projectDir, 'models'));
 resultsDir = fullfile(projectDir, 'results');
 
 %% 2) Control-to-output transfer function (averaged model)
-s   = tf('s');
-Gvd = Vin / (L*C*s^2 + (L/Rload)*s + 1);
+Gvd = buck_plant(Vin, D, L, C, Rload);
 
 w0     = 1 / sqrt(L*C);                        % Natural frequency [rad/s]
 Q      = Rload * sqrt(C/L);                    % Quality factor [-]
