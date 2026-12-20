@@ -73,6 +73,7 @@ fig = figure('Name', 'Buck - Ideal Inductor Current');
 plot(t*1e6, iL, 'LineWidth', 1.5); hold on;
 yline(Iout, '--r', 'Average = I_{out}');
 grid on;
+xlim([0, 3*Tsw*1e6]);
 xlabel('Time [\mus]');
 ylabel('i_L [A]');
 title(sprintf('Ideal inductor current (L = %.0f \\muH, D = %.2f)', L*1e6, D));
