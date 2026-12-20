@@ -83,6 +83,11 @@ scriptDir  = fileparts(mfilename('fullpath'));
 resultsDir = fullfile(scriptDir, '..', 'results');
 exportgraphics(fig, fullfile(resultsDir, 'ideal_inductor_current.png'), 'Resolution', 150);
 
+%% 9) Default simulation settings (used by the Simulink model)
+tStop = 5e-3;      % Simulation stop time [s]
+tStep = 4e-3;      % Duty-cycle step time [s]
+dStep = 0;         % Duty-cycle step size (0 = no step)
+
 %% Local functions
 function value = nextStandardValue(x, series)
 %NEXTSTANDARDVALUE Return the smallest standard value that is >= x.
