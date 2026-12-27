@@ -38,6 +38,7 @@ wp = wcT3 * sqrt(k);                           % Double pole [rad/s]
 Cshape = (1 + s/wz)^2 / (s * (1 + s/wp)^2);
 wi     = 1 / (gpMagFc * abs(freqresp(Cshape, wcT3)));
 Ct3    = wi * Cshape;
+[numT3, denT3] = tfdata(Ct3, 'v'); % Coefficients for the Simulink Transfer Fcn block
 
 %% 4) Loop gain and stability margins
 Tt3 = Ct3 * Gp;
