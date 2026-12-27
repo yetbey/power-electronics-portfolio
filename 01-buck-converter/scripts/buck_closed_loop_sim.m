@@ -16,7 +16,7 @@ addpath(fullfile(projectDir, 'models'));
 resultsDir = fullfile(projectDir, 'results');
 
 %% 2) Simulation settings
-tStop    = 10e-3;                              % Simulation stop time [s]
+tStop    = 20e-3;                              % Simulation stop time [s]
 tVinStep = 6e-3;                               % Input-voltage step time [s]
 dVin     = -4;                                 % Input-voltage step: 24 V -> 20 V
 
