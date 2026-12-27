@@ -52,7 +52,7 @@ vOutSim = squeeze(simOut.vOut.Data);
 
 % Operating point just before the step (last 1 ms before tStep)
 isBefore   = tV >= tStep - 1e-3 & tV < tStep;
-vOutBefore = timeAverage(tV(isBefore), vOutSim(isBefore));
+vOutBefore = time_average(tV(isBefore), vOutSim(isBefore));
 
 % Averaged-model prediction: operating point + step response of Gvd
 tModel = (0:1e-6:tStop - tStep)';
@@ -60,7 +60,7 @@ vModel = vOutBefore + step(Gvd * dStep, tModel);
 
 % Final output change (last 1 ms of the simulation)
 isAfter      = tV >= tStop - 1e-3;
-deltaVSim    = timeAverage(tV(isAfter), vOutSim(isAfter)) - vOutBefore;
+deltaVSim    = time_average(tV(isAfter), vOutSim(isAfter)) - vOutBefore;
 deltaVTheory = dcGain * dStep;
 
 fprintf('\n======= SMALL-SIGNAL VALIDATION (duty step %+.2f) =======\n', dStep);
@@ -79,9 +79,3 @@ ylabel('v_{out} [V]');
 legend('Switching model', 'Averaged model G_{vd}(s)', 'Location', 'southeast');
 title(sprintf('Response to a duty-cycle step of %+.2f', dStep));
 exportgraphics(figStep, fullfile(resultsDir, 'gvd_step_validation.png'), 'Resolution', 150);
-
-%% Local functions
-function avg = timeAverage(t, x)
-%TIMEAVERAGE Time-weighted average of a signal sampled at non-uniform times.
-avg = trapz(t, x) / (t(end) - t(1));
-end

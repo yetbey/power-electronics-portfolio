@@ -13,8 +13,12 @@ scriptDir  = fileparts(mfilename('fullpath'));
 resultsDir = fullfile(scriptDir, '..', 'results');
 
 [Gvd, Gvg] = buck_plant(Vin, D, L, C, Rload);
-Hsense     = 1;                                % Ideal voltage sensor gain
 s          = tf('s');
+
+% Voltage sensing path: first-order low-pass filter (unity DC gain)
+fSense = 10e3;                                 % Sensing filter cutoff [Hz]
+Hsense = 1 / (s/(2*pi*fSense) + 1);
+Hdc    = dcgain(Hsense);                       % DC gain of the sensing path
 
 %% 2) Design requirements
 fc        = 200;                               % Target crossover frequency [Hz]
@@ -22,12 +26,12 @@ peakLimit = 0.5;                               % Max loop gain at the LC resonan
 
 %% 3) PI controller design, C(s) = Kp + Ki/s
 % Proportional gain: keep the resonant peak of the loop gain below peakLimit
-gvdPeak = getPeakGain(Gvd);
-Kp      = peakLimit / (gvdPeak * Hsense);
+[gvdPeak, wPeakGvd] = getPeakGain(Gvd);
+Kp      = peakLimit / (gvdPeak * Hdc);
 
 % Integral gain: integral term dominates at low frequency, |T| = 1 at fc
 wc = 2*pi*fc;
-Ki = wc / (dcgain(Gvd) * Hsense);
+Ki = wc / (dcgain(Gvd) * Hdc);
 
 Cpi = Kp + Ki/s;
 fz  = Ki / Kp / (2*pi);                        % PI zero frequency [Hz]
@@ -36,10 +40,11 @@ fz  = Ki / Kp / (2*pi);                        % PI zero frequency [Hz]
 T = Cpi * Gvd * Hsense;
 [~, phaseMargin, ~, wcActual] = margin(T);
 
-% Loop gain at the LC resonance (above the crossover frequency)
-w         = logspace(log10(2*pi*10), log10(2*pi*100e3), 2000);
-magT      = squeeze(abs(freqresp(T, w)));
-resonantT = max(magT(w > wcActual));
+% Loop gain around the LC resonance (0.5x to 2x the plant peak frequency)
+w           = logspace(log10(2*pi*10), log10(2*pi*100e3), 2000);
+magT        = squeeze(abs(freqresp(T, w)));
+isResonance = w > 0.5*wPeakGvd & w < 2*wPeakGvd;
+resonantT   = max(magT(isResonance));
 
 fprintf('\n=============== PI CONTROLLER DESIGN ===============\n');
 fprintf('Kp                    : %.5f\n', Kp);
@@ -90,7 +95,7 @@ tiledlayout(2, 1, 'TileSpacing', 'compact');
 nexttile;
 [yRef, tRef] = step(Vout * Tref, 10e-3);
 plot(tRef * 1e3, yRef, 'LineWidth', 1.5); hold on;
-yline(Vout, '--r', 'Reference');
+yline(Vout, '--r', 'Reference', 'LabelVerticalAlignment', 'bottom');
 grid on; ylabel('v_{out} [V]');
 title('Reference step (averaged model)');
 

@@ -87,6 +87,8 @@ exportgraphics(fig, fullfile(resultsDir, 'ideal_inductor_current.png'), 'Resolut
 tStop = 5e-3;      % Simulation stop time [s]
 tStep = 4e-3;      % Duty-cycle step time [s]
 dStep = 0;         % Duty-cycle step size (0 = no step)
+tVinStep = 4e-3;   % Input-voltage step time [s]
+dVin     = 0;      % Input-voltage step size [V] (0 = no step)
 
 %% Local functions
 function value = nextStandardValue(x, series)
