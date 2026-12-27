@@ -91,6 +91,10 @@ tVinStep = 4e-3;   % Input-voltage step time [s]
 dVin     = 0;      % Input-voltage step size [V] (0 = no step)
 fSense   = 25e3;   % Output-voltage sensing filter cutoff [Hz]
 tSoftStart = 2e-3; % Reference soft-start ramp time [s]
+iLoadBase  = Iout/2;  % Permanently connected load current [A]
+iLoadStep  = Iout/2;  % Switched load current [A]
+tLoadOff   = 1;       % Switched load disconnect time [s] (1 s = never)
+tLoadOn    = 1;       % Switched load reconnect time [s] (1 s = never)
 
 %% Local functions
 function value = nextStandardValue(x, series)
