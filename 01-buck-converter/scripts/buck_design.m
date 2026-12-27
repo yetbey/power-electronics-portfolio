@@ -89,6 +89,7 @@ tStep = 4e-3;      % Duty-cycle step time [s]
 dStep = 0;         % Duty-cycle step size (0 = no step)
 tVinStep = 4e-3;   % Input-voltage step time [s]
 dVin     = 0;      % Input-voltage step size [V] (0 = no step)
+fSense   = 25e3;   % Output-voltage sensing filter cutoff [Hz]
 
 %% Local functions
 function value = nextStandardValue(x, series)

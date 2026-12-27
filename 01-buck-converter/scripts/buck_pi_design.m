@@ -16,8 +16,7 @@ resultsDir = fullfile(scriptDir, '..', 'results');
 s          = tf('s');
 
 % Voltage sensing path: first-order low-pass filter (unity DC gain)
-fSense = 10e3;                                 % Sensing filter cutoff [Hz]
-Hsense = 1 / (s/(2*pi*fSense) + 1);
+Hsense = sensing_filter(fSense);
 Hdc    = dcgain(Hsense);                       % DC gain of the sensing path
 
 %% 2) Design requirements
