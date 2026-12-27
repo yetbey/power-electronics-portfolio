@@ -46,7 +46,7 @@ fprintf('\n====== INPUT STEP %+g V: PI vs TYPE III (switching models) ======\n',
 fprintf('%-28s %10s %10s\n', 'Quantity', 'PI', 'Type III');
 fprintf('%s\n', repmat('-', 1, 50));
 fprintf('%-28s %10.3f %10.3f\n', 'Max dip [V]',              dipPI, dipT3);
-fprintf('%-28s %10.2f %10.2f\n', 'Recovery time (2 %%) [ms]', recPI*1e3, recT3*1e3);
+fprintf('%-28s %10.2f %10.2f\n', 'Recovery time (2 %) [ms]', recPI*1e3, recT3*1e3);
 fprintf('Type III start-up overshoot (incl. ripple): %.2f %%\n', overshootT3);
 
 %% 5) Plots
