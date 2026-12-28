@@ -67,12 +67,12 @@ fprintf('Settling time (2 %%)   : %.2f ms\n', refInfo.SettlingTime * 1e3);
 fprintf('Overshoot             : %.1f %%\n', refInfo.Overshoot);
 
 %% 7) Input-voltage step response (24 V -> 20 V), open loop vs closed loop
-dVin = -4;                                     % Input voltage step [V]
+dVinTest = -4;                                     % Input voltage step [V]
 t    = (0:1e-6:10e-3)';
-dvOutOpen   = step(dVin * Gvg,   t);
-dvOutClosed = step(dVin * Tline, t);
+dvOutOpen   = step(dVinTest * Gvg,   t);
+dvOutClosed = step(dVinTest * Tline, t);
 
-fprintf('\n------ Input step (%+g V) ------\n', dVin);
+fprintf('\n------ Input step (%+g V) ------\n', dVinTest);
 fprintf('Open loop  : max dip %.2f V, final %.2f V\n', min(dvOutOpen),   dvOutOpen(end));
 fprintf('Closed loop: max dip %.2f V, final %.3f V\n', min(dvOutClosed), dvOutClosed(end));
 
@@ -104,6 +104,6 @@ plot(t * 1e3, Vout + dvOutClosed, 'LineWidth', 1.5);
 yline(Vout, '--r');
 grid on; xlabel('Time [ms]'); ylabel('v_{out} [V]');
 legend('Open loop', 'Closed loop (PI)', 'Location', 'southeast');
-title(sprintf('Input voltage step %g V -> %g V', Vin, Vin + dVin));
+title(sprintf('Input voltage step %g V -> %g V', Vin, Vin + dVinTest));
 
 exportgraphics(figResp, fullfile(resultsDir, 'pi_closed_loop_responses.png'), 'Resolution', 150);

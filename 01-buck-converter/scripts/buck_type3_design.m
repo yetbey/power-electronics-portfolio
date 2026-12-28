@@ -58,10 +58,10 @@ fprintf('Phase margin          : %.1f deg\n', pmT3);
 TlineT3 = minreal(Gvg / (1 + Tt3));            % vout/vin with Type III feedback
 
 tLine     = (0:1e-6:5e-3)';
-dvOutPI   = step(dVin * Tline,   tLine);
-dvOutT3   = step(dVin * TlineT3, tLine);
+dvOutPI   = step(dVinTest * Tline,   tLine);
+dvOutT3   = step(dVinTest * TlineT3, tLine);
 
-fprintf('\n------ Input step (%+g V), averaged model ------\n', dVin);
+fprintf('\n------ Input step (%+g V), averaged model ------\n', dVinTest);
 fprintf('PI       : max dip %.3f V\n', min(dvOutPI));
 fprintf('Type III : max dip %.3f V\n', min(dvOutT3));
 
@@ -92,5 +92,5 @@ plot(tLine * 1e3, Vout + dvOutT3, 'LineWidth', 1.5);
 yline(Vout, '--r');
 grid on; xlabel('Time [ms]'); ylabel('v_{out} [V]');
 legend('PI', 'Type III', 'Location', 'southeast');
-title(sprintf('Input voltage step %g V -> %g V (averaged model)', Vin, Vin + dVin));
+title(sprintf('Input voltage step %g V -> %g V (averaged model)', Vin, Vin + dVinTest));
 exportgraphics(figLine, fullfile(resultsDir, 'type3_input_step.png'), 'Resolution', 150);
