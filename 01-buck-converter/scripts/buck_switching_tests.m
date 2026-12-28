@@ -26,14 +26,20 @@ scenarioA = struct('tStop', 12e-3, 'iLoadBase', 1, 'iLoadStep', 1, ...
 
 resA = cell(1, numel(models));
 fprintf('\n====== SCENARIO A: load step 2 A -> 1 A -> 2 A (Vin = %g V) ======\n', Vin);
-fprintf('%-10s %16s %16s\n', 'Controller', 'Overshoot [V]', 'Undershoot [V]');
+fprintf('Requirement: |deviation| <= %.2f V\n', transientLimit * Vout);
+fprintf('%-10s %16s %16s %8s\n', 'Controller', 'Overshoot [V]', 'Undershoot [V]', 'Result');
 for idx = 1:numel(models)
     resA{idx} = run_scenario(models{idx}, scenarioA);
     isOff     = resA{idx}.t >= scenarioA.tLoadOff & resA{idx}.t < scenarioA.tLoadOn;
     isOn      = resA{idx}.t >= scenarioA.tLoadOn;
     overshoot  = max(resA{idx}.v(isOff)) - Vout;
     undershoot = min(resA{idx}.v(isOn))  - Vout;
-    fprintf('%-10s %16.3f %16.3f\n', labels{idx}, overshoot, undershoot);
+    passed  = max(overshoot, -undershoot) <= transientLimit * Vout;
+    verdict = 'FAIL';
+    if passed
+        verdict = 'PASS';
+    end
+    fprintf('%-10s %16.3f %16.3f %8s\n', labels{idx}, overshoot, undershoot, verdict);
 end
 
 %% 3) Scenario B: worst-case corner (Vin = 30 V, light load 0.5 A -> 0.75 A)

@@ -15,6 +15,12 @@ Iout = 2;                   % Rated load current [A]
 fsw  = 50e3;                % Switching frequency [Hz]
 rippleCurrentRatio = 0.30;  % Allowed peak-to-peak inductor ripple (fraction of Iout)
 rippleVoltageRatio = 0.01;  % Allowed peak-to-peak output ripple (fraction of Vout)
+loadStepCurrent    = 1;     % Required load-step size [A]
+transientLimit     = 0.05;  % Allowed output deviation during a load step (fraction of Vout)
+fcTarget           = fsw/10;% Target voltage-loop crossover frequency [Hz]
+VinMin             = 18;    % Minimum input voltage [V]
+VinMax             = 30;    % Maximum input voltage [V]
+IoutMin            = 0.5;   % Minimum load for loop design (CCM) [A]
 
 %% 2) Derived quantities
 D         = Vout / Vin;                  % Ideal duty cycle (volt-second balance)
@@ -26,7 +32,9 @@ deltaVout = rippleVoltageRatio * Vout;   % Target output ripple [V]
 
 %% 3) Minimum component values
 Lmin = (Vin - Vout) * D / (fsw * deltaIL);   % From inductor current slope during on-time
-Cmin = deltaIL / (8 * fsw * deltaVout);      % From charge delivered to the capacitor
+CminRipple    = deltaIL / (8 * fsw * deltaVout);                             % Ripple requirement
+CminTransient = loadStepCurrent / (2*pi * fcTarget * transientLimit * Vout); % Load-step requirement
+Cmin          = max(CminRipple, CminTransient);
 
 %% 4) Standard value selection (next higher E12 value)
 E12 = [1.0 1.2 1.5 1.8 2.2 2.7 3.3 3.9 4.7 5.6 6.8 8.2];
@@ -48,6 +56,7 @@ fprintf('Specification         : %g V -> %g V, %g A (%g W), fsw = %g kHz\n', ...
 fprintf('Duty cycle D          : %.3f\n', D);
 fprintf('Load resistance       : %.2f Ohm\n', Rload);
 fprintf('Inductor  L_min / L   : %.1f uH / %.1f uH\n', Lmin*1e6, L*1e6);
+fprintf('C_min ripple/transient: %.2f uF / %.2f uF\n', CminRipple*1e6, CminTransient*1e6);
 fprintf('Capacitor C_min / C   : %.2f uF / %.2f uF\n', Cmin*1e6, C*1e6);
 fprintf('Current ripple        : %.3f A (%.1f %% of Iout)\n', ...
     deltaILActual, 100*deltaILActual/Iout);

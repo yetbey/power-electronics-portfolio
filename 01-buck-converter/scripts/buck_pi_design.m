@@ -19,13 +19,16 @@ s          = tf('s');
 Hsense = sensing_filter(fSense);
 Hdc    = dcgain(Hsense);                       % DC gain of the sensing path
 
+% Worst-case plant for robust design: maximum input voltage, minimum load
+GvdWorst = buck_plant(VinMax, Vout/VinMax, L, C, Vout/IoutMin);
+
 %% 2) Design requirements
 fc        = 200;                               % Target crossover frequency [Hz]
 peakLimit = 0.5;                               % Max loop gain at the LC resonance (-6 dB)
 
 %% 3) PI controller design, C(s) = Kp + Ki/s
-% Proportional gain: keep the resonant peak of the loop gain below peakLimit
-[gvdPeak, wPeakGvd] = getPeakGain(Gvd);
+% Proportional gain: keep the worst-case resonant peak of the loop gain below peakLimit
+[gvdPeak, wPeakGvd] = getPeakGain(GvdWorst);
 Kp      = peakLimit / (gvdPeak * Hdc);
 
 % Integral gain: integral term dominates at low frequency, |T| = 1 at fc

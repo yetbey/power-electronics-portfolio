@@ -13,17 +13,21 @@ close all;                                     % Close the PI design figures
 scriptDir  = fileparts(mfilename('fullpath'));
 resultsDir = fullfile(scriptDir, '..', 'results');
 
-Gp = Gvd * Hsense;                             % Plant as seen by the compensator
+Gp      = Gvd * Hsense;                        % Nominal plant as seen by the compensator
+GpWorst = GvdWorst * Hsense;                   % Worst-case plant (max Vin, min load)
 
 %% 2) Design requirements
-fcT3     = 5e3;                                % Target crossover frequency [Hz] (fsw/10)
-pmTarget = 60;                                 % Target phase margin [deg]
+fcT3     = fcTarget;                           % Target crossover at the worst-case point [Hz]
+pmTarget = 45;                                 % Target phase margin at the worst-case point [deg]
 
 %% 3) k-factor design
 wcT3      = 2*pi*fcT3;
-gpAtFc    = freqresp(Gp, wcT3);                % Complex plant response at fc
+gpAtFc    = freqresp(GpWorst, wcT3);           % Complex worst-case plant response at fc
 gpMagFc   = abs(gpAtFc);
 gpPhaseFc = rad2deg(angle(gpAtFc));
+if gpPhaseFc > 0
+    gpPhaseFc = gpPhaseFc - 360;               % angle() wraps to (-180, 180]; plant phase is negative
+end
 
 phaseC = pmTarget - 180 - gpPhaseFc;           % Required compensator phase at fc [deg]
 boost  = phaseC + 90;                          % Boost above the integrator's -90 deg [deg]
@@ -45,14 +49,16 @@ Tt3 = Ct3 * Gp;
 [~, pmT3, ~, wcT3Actual] = margin(Tt3);
 
 fprintf('\n============ TYPE III COMPENSATOR DESIGN ============\n');
-fprintf('Plant at fc           : %.1f dB, %.1f deg\n', 20*log10(gpMagFc), gpPhaseFc);
+fprintf('Worst plant at fc     : %.1f dB, %.1f deg\n', 20*log10(gpMagFc), gpPhaseFc);
 fprintf('Required phase boost  : %.1f deg\n', boost);
 fprintf('k-factor              : %.1f\n', k);
 fprintf('Double zero fz        : %.0f Hz\n', wz/(2*pi));
 fprintf('Double pole fp        : %.0f Hz\n', wp/(2*pi));
 fprintf('Integrator gain wi    : %.1f rad/s\n', wi);
 fprintf('Crossover, actual     : %.0f Hz\n', wcT3Actual/(2*pi));
-fprintf('Phase margin          : %.1f deg\n', pmT3);
+fprintf('Phase margin, nominal : %.1f deg\n', pmT3);
+[~, pmT3Worst] = margin(Ct3 * GpWorst);
+fprintf('Phase margin, worst   : %.1f deg\n', pmT3Worst);
 
 %% 5) Input-voltage step: PI vs Type III (averaged model)
 TlineT3 = minreal(Gvg / (1 + Tt3));            % vout/vin with Type III feedback
