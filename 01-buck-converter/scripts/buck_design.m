@@ -105,6 +105,26 @@ iLoadStep  = Iout/2;  % Switched load current [A]
 tLoadOff   = 1;       % Switched load disconnect time [s] (1 s = never)
 tLoadOn    = 1;       % Switched load reconnect time [s] (1 s = never)
 
+%% 10) Non-ideal component parameters (typical assumed values; replace with datasheet values)
+comp.RdsOn  = 20e-3;   % MOSFET on-resistance [Ohm]
+comp.tRise  = 20e-9;   % MOSFET switching rise time [s]
+comp.tFall  = 20e-9;   % MOSFET switching fall time [s]
+comp.Qg     = 10e-9;   % MOSFET total gate charge [C]
+comp.Vdrive = 10;      % Gate drive voltage [V]
+comp.Vf     = 0.45;    % Schottky diode forward voltage [V]
+comp.Rd     = 20e-3;   % Diode dynamic (on) resistance [Ohm]
+comp.DCR    = 50e-3;   % Inductor DC resistance [Ohm]
+comp.ESR    = 30e-3;   % Output capacitor equivalent series resistance [Ohm]
+
+% Component set used by the switching models (near-ideal by default)
+compIdeal       = comp;
+compIdeal.RdsOn = 1e-3;
+compIdeal.Vf    = 1e-3;
+compIdeal.Rd    = 1e-3;
+compIdeal.DCR   = 0;
+compIdeal.ESR   = 0;
+compSim         = compIdeal;
+
 %% Local functions
 function value = nextStandardValue(x, series)
 %NEXTSTANDARDVALUE Return the smallest standard value that is >= x.
