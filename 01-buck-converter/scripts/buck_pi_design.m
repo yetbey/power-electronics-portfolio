@@ -23,17 +23,16 @@ Hdc    = dcgain(Hsense);                       % DC gain of the sensing path
 GvdWorst = buck_plant(VinMax, Vout/VinMax, L, C, Vout/IoutMin);
 
 %% 2) Design requirements
-fc        = 200;                               % Target crossover frequency [Hz]
-peakLimit = 0.5;                               % Max loop gain at the LC resonance (-6 dB)
+peakLimit = 0.5;                               % Max worst-case loop gain at the LC resonance (-6 dB)
 
 %% 3) PI controller design, C(s) = Kp + Ki/s
-% Proportional gain: keep the worst-case resonant peak of the loop gain below peakLimit
+% Worst-case resonant peak of the plant (maximum input voltage, minimum load)
 [gvdPeak, wPeakGvd] = getPeakGain(GvdWorst);
-Kp      = peakLimit / (gvdPeak * Hdc);
 
-% Integral gain: integral term dominates at low frequency, |T| = 1 at fc
-wc = 2*pi*fc;
-Ki = wc / (dcgain(Gvd) * Hdc);
+% PI zero placed at the worst-case resonant frequency, so |C(j*wPeak)| = sqrt(2)*Kp.
+% Kp keeps the worst-case loop gain at the resonance below peakLimit.
+Kp = peakLimit / (sqrt(2) * gvdPeak * Hdc);
+Ki = Kp * wPeakGvd;
 
 Cpi = Kp + Ki/s;
 fz  = Ki / Kp / (2*pi);                        % PI zero frequency [Hz]
@@ -44,7 +43,8 @@ T = Cpi * Gvd * Hsense;
 
 % Loop gain around the LC resonance (0.5x to 2x the plant peak frequency)
 w           = logspace(log10(2*pi*10), log10(2*pi*100e3), 2000);
-magT        = squeeze(abs(freqresp(T, w)));
+TWorst      = Cpi * GvdWorst * Hsense;         % Loop gain at the worst-case point
+magT        = squeeze(abs(freqresp(TWorst, w)));
 isResonance = w > 0.5*wPeakGvd & w < 2*wPeakGvd;
 resonantT   = max(magT(isResonance));
 
@@ -52,10 +52,9 @@ fprintf('\n=============== PI CONTROLLER DESIGN ===============\n');
 fprintf('Kp                    : %.5f\n', Kp);
 fprintf('Ki                    : %.2f 1/s\n', Ki);
 fprintf('PI zero frequency     : %.0f Hz\n', fz);
-fprintf('Crossover, target     : %.0f Hz\n', fc);
 fprintf('Crossover, actual     : %.0f Hz\n', wcActual/(2*pi));
 fprintf('Phase margin          : %.1f deg\n', phaseMargin);
-fprintf('Loop gain at resonance: %.1f dB (limit %.1f dB)\n', ...
+fprintf('Worst loop gain at res: %.1f dB (limit %.1f dB)\n', ...
         20*log10(resonantT), 20*log10(peakLimit));
 
 %% 5) Closed-loop transfer functions (averaged model)
